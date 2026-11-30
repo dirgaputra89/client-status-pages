@@ -42,5 +42,29 @@ export const trelloOAuthPending = sqliteTable("trello_oauth_pending", {
     .$defaultFn(() => new Date()),
 });
 
+export const clientPages = sqliteTable("client_pages", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  publicToken: text("public_token").notNull().unique(),
+  projectName: text("project_name").notNull(),
+  boardId: text("board_id").notNull(),
+  boardName: text("board_name"),
+  ownerNote: text("owner_note").notNull().default(""),
+  hiddenListIdsJson: text("hidden_list_ids_json").notNull().default("[]"),
+  stageLabelsJson: text("stage_labels_json").notNull().default("{}"),
+  cachedStageLabel: text("cached_stage_label"),
+  cachedLastActivityAt: integer("cached_last_activity_at", { mode: "timestamp" }),
+  lastSyncedAt: integer("last_synced_at", { mode: "timestamp" }),
+  createdAt: integer("created_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
 export type User = typeof users.$inferSelect;
 export type TrelloConnection = typeof trelloConnections.$inferSelect;
+export type ClientPage = typeof clientPages.$inferSelect;

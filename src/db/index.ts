@@ -55,6 +55,26 @@ CREATE TABLE IF NOT EXISTS trello_oauth_pending (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS trello_connections_user_id ON trello_connections(user_id);
+
+CREATE TABLE IF NOT EXISTS client_pages (
+  id TEXT PRIMARY KEY NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  public_token TEXT NOT NULL UNIQUE,
+  project_name TEXT NOT NULL,
+  board_id TEXT NOT NULL,
+  board_name TEXT,
+  owner_note TEXT NOT NULL DEFAULT '',
+  hidden_list_ids_json TEXT NOT NULL DEFAULT '[]',
+  stage_labels_json TEXT NOT NULL DEFAULT '{}',
+  cached_stage_label TEXT,
+  cached_last_activity_at INTEGER,
+  last_synced_at INTEGER,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS client_pages_user_id ON client_pages(user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS client_pages_public_token ON client_pages(public_token);
 `;
 
 sqlite.exec(MIGRATION_SQL);
