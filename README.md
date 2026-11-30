@@ -2,14 +2,15 @@
 
 Self-serve SaaS: connect Trello, publish a read-only client status link. **1 free client page, then $2.99/mo** (billing Week 4).
 
-## Week 1 (this repo)
+## Week 1–2 (this repo)
 
 - Owner signup/login (email + password, HTTP-only session cookie)
 - Trello OAuth 1.0a connect (read scope)
 - Encrypted token storage (AES-256-GCM)
 - Dashboard: pick a board, view lists + cards (read-only table)
+- **Week 2:** Client pages CRUD, list hide/rename mappings, owner note, public `/p/{token}` (noindex; refresh on open; stage = latest card activity among visible lists)
 
-Not yet: public `/p/{token}` page, sync jobs, MoR checkout.
+Not yet: scheduled sync jobs, MoR checkout.
 
 ## Prerequisites
 
