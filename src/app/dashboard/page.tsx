@@ -1,9 +1,14 @@
 import { redirect } from "next/navigation";
 
 export const instant = false;
+import { ClientPagesPanel } from "@/components/client-pages-panel";
 import { TrelloDashboard } from "@/components/trello-dashboard";
 import { LogoutButton } from "@/components/logout-button";
 import { getUserById } from "@/lib/auth";
+import {
+  canCreateClientPage,
+  countClientPagesForUser,
+} from "@/lib/client-pages";
 import { getSession } from "@/lib/session";
 import { getTrelloConnection } from "@/lib/trello-connection";
 
@@ -19,6 +24,8 @@ export default async function DashboardPage({ searchParams }: PageProps) {
   if (!user) redirect("/login");
 
   const connection = await getTrelloConnection(session.sub);
+  const pageCount = await countClientPagesForUser(session.sub);
+  const allowNewPage = canCreateClientPage(user, pageCount);
   const params = await searchParams;
   const connectedFlag = params.connected === "1";
   const trelloError =
@@ -54,6 +61,15 @@ export default async function DashboardPage({ searchParams }: PageProps) {
           {user.plan === "free"
             ? `Free — up to ${user.maxClientPages} client page (entitlements stub). Paid tier $2.99/mo ships Week 4.`
             : "Paid"}
+        </div>
+
+        <div className="mb-8">
+          <ClientPagesPanel
+            canCreate={allowNewPage}
+            trelloConnected={Boolean(connection)}
+            defaultBoardId={connection?.selectedBoardId ?? null}
+            defaultBoardName={connection?.selectedBoardName ?? null}
+          />
         </div>
 
         <TrelloDashboard
